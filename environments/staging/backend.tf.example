@@ -1,0 +1,8 @@
+# Copy to backend.tf and set bucket (create bucket once: see ../../README.md)
+
+terraform {
+  backend "gcs" {
+    bucket = "YOUR_PROJECT_ID-tfstate"
+    prefix = "the-s/staging"
+  }
+}

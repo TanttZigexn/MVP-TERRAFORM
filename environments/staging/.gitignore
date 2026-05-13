@@ -1,0 +1,10 @@
+terraform.tfvars
+terraform.*.tfvars
+backend.tf
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+terraform.tfvars
