@@ -146,3 +146,61 @@ variable "alert_email" {
   type    = string
   default = ""
 }
+
+# ── GKE ──────────────────────────────────────────────────────────────
+variable "gke_subnet_cidr" {
+  type    = string
+  default = "10.10.3.0/24"
+}
+
+variable "gke_pods_cidr" {
+  type    = string
+  default = "10.20.0.0/16"
+}
+
+variable "gke_services_cidr" {
+  type    = string
+  default = "10.30.0.0/16"
+}
+
+variable "gke_machine_type" {
+  type    = string
+  default = "e2-small"
+}
+
+variable "gke_min_node_count" {
+  type    = number
+  default = 0
+}
+
+variable "gke_max_node_count" {
+  type    = number
+  default = 3
+}
+
+variable "gke_disk_size_gb" {
+  type    = number
+  default = 30
+}
+
+# ── K8s Workload ─────────────────────────────────────────────────────
+variable "k8s_namespace" {
+  type    = string
+  default = "the-s"
+}
+
+variable "k8s_api_image" {
+  type    = string
+  default = "gcr.io/cloudrun/hello"
+}
+
+variable "k8s_api_replicas" {
+  type    = number
+  default = 1
+}
+
+variable "k8s_configmap_data" {
+  type      = map(string)
+  default   = {}
+  sensitive = true
+}

@@ -8,3 +8,17 @@ fe_repo_name  = "THES-FE"
 # alert_email = "you@example.com"
 
 # manage_google_project_services = false   # if 403 on Service Usage
+
+# ── GKE ──────────────────────────────────────────────────────────────
+# gke_min_node_count = 0
+# gke_max_node_count = 3
+# gke_machine_type   = "e2-small"
+
+# ── K8s Workload ─────────────────────────────────────────────────────
+# k8s_namespace    = "the-s"
+# k8s_api_replicas = 1
+# k8s_configmap_data = {
+#   DB_HOST    = "10.10.1.2"
+#   REDIS_HOST = "10.10.1.2"
+#   RAILS_ENV  = "staging"
+# }

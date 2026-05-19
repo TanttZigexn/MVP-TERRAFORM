@@ -23,6 +23,7 @@ locals {
     "secretmanager.googleapis.com",
     "run.googleapis.com",
     "vpcaccess.googleapis.com",
+    "container.googleapis.com",
   ])
 }
 
@@ -153,6 +154,49 @@ module "monitoring" {
   project_id  = var.project_id
   name_prefix = local.name_prefix
   alert_email = var.alert_email
+}
+
+# ── GKE ──────────────────────────────────────────────────────────────
+module "gke" {
+  source = "../../modules/gke"
+
+  project_id      = var.project_id
+  region          = var.region
+  zone            = var.zone
+  name_prefix     = local.name_prefix
+  network_id      = module.networking.network_id
+  gke_subnet_cidr = var.gke_subnet_cidr
+  pods_cidr       = var.gke_pods_cidr
+  services_cidr   = var.gke_services_cidr
+  machine_type    = var.gke_machine_type
+  min_node_count  = var.gke_min_node_count
+  max_node_count  = var.gke_max_node_count
+  disk_size_gb    = var.gke_disk_size_gb
+  labels          = local.labels
+  vm_target_tags  = var.web_target_tags
+
+  deletion_protection = var.deletion_protection
+
+  depends_on = [
+    module.networking,
+    google_project_service.enabled,
+  ]
+}
+
+# ── K8s Workload (Deployment + ConfigMap) ─────────────────────────────
+module "k8s_workload" {
+  source = "../../modules/k8s_workload"
+
+  namespace        = var.k8s_namespace
+  create_namespace = true
+  app_name         = "${var.app_name}-api"
+  container_image  = var.k8s_api_image
+  container_port   = 8080
+  replicas         = var.k8s_api_replicas
+  configmap_data   = var.k8s_configmap_data
+  labels           = local.labels
+
+  depends_on = [module.gke]
 }
 
 # ── IAM: VM Service Account (used by Cloud Build triggers) ───────────

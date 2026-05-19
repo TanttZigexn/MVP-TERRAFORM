@@ -33,3 +33,28 @@ output "fe_cloud_run_url" {
 output "monitoring_notification_channel_id" {
   value = module.monitoring.notification_channel_id
 }
+
+# ── GKE ──────────────────────────────────────────────────────────────
+output "gke_cluster_name" {
+  value = module.gke.cluster_name
+}
+
+output "gke_cluster_location" {
+  value = module.gke.cluster_location
+}
+
+output "gke_connect_hint" {
+  value = "gcloud container clusters get-credentials ${module.gke.cluster_name} --zone=${module.gke.cluster_location} --project=${var.project_id}"
+}
+
+output "k8s_deployment_name" {
+  value = module.k8s_workload.deployment_name
+}
+
+output "k8s_configmap_name" {
+  value = module.k8s_workload.configmap_name
+}
+
+output "k8s_namespace" {
+  value = module.k8s_workload.namespace
+}
