@@ -44,7 +44,11 @@ resource "google_cloud_run_v2_service" "api" {
       template[0].containers[0].env,
       template[0].containers[0].command,
       template[0].containers[0].ports,
+      template[0].containers[0].name,
       template[0].revision,
+      template[0].scaling,
+      template[0].vpc_access,
+      scaling,
       client,
       client_version,
     ]
@@ -92,7 +96,10 @@ resource "google_cloud_run_v2_service" "fe" {
       template[0].containers[0].env,
       template[0].containers[0].command,
       template[0].containers[0].ports,
+      template[0].containers[0].name,
       template[0].revision,
+      template[0].scaling,
+      scaling,
       client,
       client_version,
     ]
@@ -138,6 +145,7 @@ resource "google_cloud_run_v2_job" "migrate" {
       template[0].template[0].containers[0].image,
       template[0].template[0].containers[0].env,
       template[0].template[0].containers[0].command,
+      template[0].template[0].vpc_access,
       client,
       client_version,
     ]

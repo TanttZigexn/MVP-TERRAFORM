@@ -156,6 +156,29 @@ module "monitoring" {
   alert_email = var.alert_email
 }
 
+# ── Storage (GCS Buckets) ─────────────────────────────────────────────
+module "storage" {
+  source = "../../modules/storage"
+
+  project_id = var.project_id
+  region     = var.region
+  buckets    = var.gcs_buckets
+  labels     = local.labels
+}
+
+# ── Media Service Account ─────────────────────────────────────────────
+resource "google_service_account" "api_media" {
+  account_id   = "api-media"
+  display_name = "API Media Storage SA"
+  project      = var.project_id
+}
+
+resource "google_project_iam_member" "api_media" {
+  project = var.project_id
+  role    = "roles/storage.objectAdmin"
+  member  = "serviceAccount:${google_service_account.api_media.email}"
+}
+
 # ── GKE ──────────────────────────────────────────────────────────────
 module "gke" {
   source = "../../modules/gke"
@@ -183,20 +206,41 @@ module "gke" {
   ]
 }
 
-# ── K8s Workload (Deployment + ConfigMap) ─────────────────────────────
+# ── NGINX Ingress Controller (Helm) ───────────────────────────────────
+resource "helm_release" "ingress_nginx" {
+  name             = "ingress-nginx"
+  repository       = "https://kubernetes.github.io/ingress-nginx"
+  chart            = "ingress-nginx"
+  namespace        = "ingress-nginx"
+  create_namespace = true
+
+  set {
+    name  = "controller.replicaCount"
+    value = "1"
+  }
+
+  depends_on = [module.gke]
+}
+
+# ── K8s Workload (App + NGINX sidecar + Worker + Ingress) ────────────
 module "k8s_workload" {
   source = "../../modules/k8s_workload"
 
   namespace        = var.k8s_namespace
   create_namespace = true
   app_name         = "${var.app_name}-api"
-  container_image  = var.k8s_api_image
-  container_port   = 8080
-  replicas         = var.k8s_api_replicas
+  app_image        = var.k8s_app_image
+  app_command      = var.k8s_app_command
+  app_port         = 3000
+  app_replicas     = var.k8s_app_replicas
+  worker_replicas  = var.k8s_worker_replicas
+  worker_command   = var.k8s_worker_command
   configmap_data   = var.k8s_configmap_data
+  ingress_enabled  = true
+  ingress_host     = var.k8s_ingress_host
   labels           = local.labels
 
-  depends_on = [module.gke]
+  depends_on = [module.gke, helm_release.ingress_nginx]
 }
 
 # ── IAM: VM Service Account (used by Cloud Build triggers) ───────────

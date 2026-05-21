@@ -34,6 +34,11 @@ output "monitoring_notification_channel_id" {
   value = module.monitoring.notification_channel_id
 }
 
+# ── Storage ───────────────────────────────────────────────────────────
+output "gcs_bucket_urls" {
+  value = module.storage.bucket_urls
+}
+
 # ── GKE ──────────────────────────────────────────────────────────────
 output "gke_cluster_name" {
   value = module.gke.cluster_name
@@ -47,12 +52,24 @@ output "gke_connect_hint" {
   value = "gcloud container clusters get-credentials ${module.gke.cluster_name} --zone=${module.gke.cluster_location} --project=${var.project_id}"
 }
 
-output "k8s_deployment_name" {
+output "k8s_app_deployment" {
   value = module.k8s_workload.deployment_name
 }
 
-output "k8s_configmap_name" {
+output "k8s_worker_deployment" {
+  value = module.k8s_workload.worker_deployment_name
+}
+
+output "k8s_service" {
+  value = module.k8s_workload.service_name
+}
+
+output "k8s_configmap" {
   value = module.k8s_workload.configmap_name
+}
+
+output "k8s_ingress" {
+  value = module.k8s_workload.ingress_name
 }
 
 output "k8s_namespace" {

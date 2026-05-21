@@ -1,7 +1,8 @@
-project_id   = "your-gcp-project-id"
-github_owner = "BenjamanTran"
-api_repo_name = "THES-API"
-fe_repo_name  = "THES-FE"
+project_id    = "your-gcp-project-id"
+github_owner  = "your-github-owner"
+api_repo_name = "your-api-repo"
+fe_repo_name  = "your-fe-repo"
+db_password   = "your-db-password"
 
 # region      = "asia-southeast1"
 # zone        = "asia-southeast1-a"
@@ -9,16 +10,61 @@ fe_repo_name  = "THES-FE"
 
 # manage_google_project_services = false   # if 403 on Service Usage
 
+api_substitutions = {
+  _DB_HOST           = "10.10.1.x"
+  _DB_USERNAME       = "your_db_user"
+  _DB_PASSWORD       = "your_db_password"
+  _DB_NAME           = "your_db_name"
+  _RAILS_MASTER_KEY  = "your-rails-master-key"
+  _FE_ORIGIN         = "https://your-domain.com"
+  _REDIS_HOST        = "10.10.1.x"
+  _COOKIE_DOMAIN     = ".your-domain.com"
+  _RESEND_API_KEY    = "your-resend-api-key"
+  _SIDEKIQ_USERNAME  = "your-sidekiq-user"
+  _SIDEKIQ_PASSWORD  = "your-sidekiq-password"
+  _API_PUBLIC_URL    = "https://api.your-domain.com"
+  _GCS_MEDIA_BUCKET  = "your-media-bucket"
+  _GCS_PROJECT_ID    = "your-gcp-project-id"
+}
+
+fe_substitutions = {
+  _NEXT_PUBLIC_API_URL      = "https://api.your-domain.com"
+  _NEXT_PUBLIC_MAPBOX_TOKEN = "your-mapbox-token"
+}
+
+# ── Storage (GCS) ────────────────────────────────────────────────────
+gcs_buckets = {
+  "your-media-bucket" = {}
+}
+
 # ── GKE ──────────────────────────────────────────────────────────────
-# gke_min_node_count = 0
-# gke_max_node_count = 3
-# gke_machine_type   = "e2-small"
+gke_min_node_count = 1
+gke_max_node_count = 5
+gke_machine_type   = "e2-small"
 
 # ── K8s Workload ─────────────────────────────────────────────────────
-# k8s_namespace    = "the-s"
-# k8s_api_replicas = 1
-# k8s_configmap_data = {
-#   DB_HOST    = "10.10.1.2"
-#   REDIS_HOST = "10.10.1.2"
-#   RAILS_ENV  = "staging"
-# }
+k8s_namespace       = "the-s"
+k8s_app_replicas    = 1
+k8s_app_command     = ["bundle", "exec", "puma", "-C", "config/puma.rb", "-b", "tcp://0.0.0.0:3000"]
+k8s_worker_replicas = 0
+k8s_worker_command  = []
+k8s_ingress_host    = ""
+
+k8s_configmap_data = {
+  PORT              = "3000"
+  DB_HOST           = "10.10.1.x"
+  DB_USERNAME       = "your_db_user"
+  DB_PASSWORD       = "your_db_password"
+  DB_NAME           = "your_db_name"
+  RAILS_MASTER_KEY  = "your-rails-master-key"
+  RAILS_ENV         = "staging"
+  FE_ORIGIN         = "https://your-domain.com"
+  REDIS_HOST        = "10.10.1.x"
+  COOKIE_DOMAIN     = ".your-domain.com"
+  RESEND_API_KEY    = "your-resend-api-key"
+  SIDEKIQ_USERNAME  = "your-sidekiq-user"
+  SIDEKIQ_PASSWORD  = "your-sidekiq-password"
+  API_PUBLIC_URL    = "https://api.your-domain.com"
+  GCS_MEDIA_BUCKET  = "your-media-bucket"
+  GCS_PROJECT_ID    = "your-gcp-project-id"
+}

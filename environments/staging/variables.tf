@@ -147,6 +147,17 @@ variable "alert_email" {
   default = ""
 }
 
+# ── Storage (GCS) ─────────────────────────────────────────────────────
+variable "gcs_buckets" {
+  type = map(object({
+    storage_class               = optional(string, "STANDARD")
+    uniform_bucket_level_access = optional(bool, true)
+    versioning                  = optional(bool, false)
+    force_destroy               = optional(bool, false)
+  }))
+  default = {}
+}
+
 # ── GKE ──────────────────────────────────────────────────────────────
 variable "gke_subnet_cidr" {
   type    = string
@@ -189,14 +200,34 @@ variable "k8s_namespace" {
   default = "the-s"
 }
 
-variable "k8s_api_image" {
+variable "k8s_app_image" {
   type    = string
   default = "gcr.io/cloudrun/hello"
 }
 
-variable "k8s_api_replicas" {
+variable "k8s_app_replicas" {
   type    = number
   default = 1
+}
+
+variable "k8s_app_command" {
+  type    = list(string)
+  default = []
+}
+
+variable "k8s_worker_replicas" {
+  type    = number
+  default = 0
+}
+
+variable "k8s_worker_command" {
+  type    = list(string)
+  default = []
+}
+
+variable "k8s_ingress_host" {
+  type    = string
+  default = ""
 }
 
 variable "k8s_configmap_data" {
